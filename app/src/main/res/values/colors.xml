@@ -1,0 +1,9 @@
+<resources>
+    <color name="bubble_idle">#2196F3</color>
+    <color name="bubble_listening">#F44336</color>
+    <color name="bubble_processing">#FF9800</color>
+    <color name="bubble_speaking">#E91E63</color>
+    <color name="dot_blue">#2196F3</color>
+    <color name="background_dark">#121212</color>
+    <color name="text_light">#FFFFFF</color>
+</resources>

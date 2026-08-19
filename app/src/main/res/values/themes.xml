@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Clicky" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/bubble_idle</item>
+        <item name="android:windowBackground">@color/background_dark</item>
+    </style>
+</resources>

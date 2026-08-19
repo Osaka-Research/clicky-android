@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_light"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="AI screen companion — sees your screen, hears your voice, points to what you ask for."
+            android:textColor="#AAAAAA"
+            android:layout_marginBottom="24dp" />
+
+        <EditText
+            android:id="@+id/inputAnthropicKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Anthropic API key"
+            android:inputType="textPassword"
+            android:layout_marginBottom="12dp" />
+
+        <EditText
+            android:id="@+id/inputClaudeModel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Claude model"
+            android:text="claude-sonnet-4-6"
+            android:layout_marginBottom="12dp" />
+
+        <EditText
+            android:id="@+id/inputElevenLabsKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="ElevenLabs API key"
+            android:inputType="textPassword"
+            android:layout_marginBottom="12dp" />
+
+        <EditText
+            android:id="@+id/inputElevenLabsVoiceId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="ElevenLabs voice ID"
+            android:text="21m00Tcm4TlvDq8ikWAM"
+            android:layout_marginBottom="12dp" />
+
+        <EditText
+            android:id="@+id/inputAssemblyAiKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="AssemblyAI API key"
+            android:inputType="textPassword"
+            android:layout_marginBottom="24dp" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Save settings"
+            android:layout_marginBottom="24dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Permissions"
+            android:textColor="@color/text_light"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnOverlayPermission"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Grant \"draw over other apps\""
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnMicPermission"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Grant microphone"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnNotifPermission"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Grant notifications"
+            android:layout_marginBottom="24dp" />
+
+        <Button
+            android:id="@+id/btnStart"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Start Clicky"
+            android:backgroundTint="@color/bubble_idle"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnStop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Stop Clicky"
+            android:backgroundTint="#555555" />
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#AAAAAA"
+            android:layout_marginTop="16dp" />
+
+    </LinearLayout>
+</ScrollView>
