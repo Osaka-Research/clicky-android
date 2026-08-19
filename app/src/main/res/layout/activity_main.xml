@@ -84,7 +84,7 @@
             android:id="@+id/btnOverlayPermission"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Grant \"draw over other apps\""
+            android:text="Grant &quot;draw over other apps&quot;"
             android:layout_marginBottom="8dp" />
 
         <Button
