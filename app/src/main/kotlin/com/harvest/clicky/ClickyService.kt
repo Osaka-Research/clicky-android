@@ -238,15 +238,21 @@ class ClickyService : Service() {
 
     private suspend fun processResponse(transcript: String, screenshots: List<ScreenshotResult>) {
         val responseBuilder = StringBuilder()
-        var detectedPoint: PointTarget? = null
+        var detectedTarget: PointTarget? = null
+        var isClick = false
 
         try {
             withContext(Dispatchers.IO) {
                 claude.streamResponse(transcript, screenshots).collect { chunk ->
                     responseBuilder.append(chunk)
-                    if (detectedPoint == null) {
-                        val pts = claude.parsePoints(responseBuilder.toString())
-                        if (pts.isNotEmpty()) detectedPoint = pts[0]
+                    if (detectedTarget == null) {
+                        val text = responseBuilder.toString()
+                        val clicks = claude.parseClicks(text)
+                        val points = claude.parsePoints(text)
+                        when {
+                            clicks.isNotEmpty() -> { detectedTarget = clicks[0]; isClick = true }
+                            points.isNotEmpty() -> { detectedTarget = points[0]; isClick = false }
+                        }
                     }
                 }
             }
@@ -256,19 +262,20 @@ class ClickyService : Service() {
             return
         }
 
-        val point = detectedPoint
-        if (point != null && screenshots.isNotEmpty()) {
+        val target = detectedTarget
+        if (target != null && screenshots.isNotEmpty()) {
             var cuSucceeded = false
             try {
                 val resized = withContext(Dispatchers.IO) { screenCapture?.captureResizedForComputerUse() }
                 if (resized != null) {
                     val primary = screenshots[0]
                     val result = withContext(Dispatchers.IO) {
-                        claude.detectElement(resized.base64Jpeg, point.label, primary.width, primary.height)
+                        claude.detectElement(resized.base64Jpeg, target.label, primary.width, primary.height)
                     }
                     if (result != null) {
                         val (physX, physY) = result
-                        withContext(Dispatchers.Main) { overlay.pointTo(physX, physY, point.label) }
+                        withContext(Dispatchers.Main) { overlay.pointTo(physX, physY, target.label) }
+                        if (isClick) performTap(physX, physY)
                         cuSucceeded = true
                     }
                 }
@@ -277,7 +284,8 @@ class ClickyService : Service() {
             }
 
             if (!cuSucceeded) {
-                withContext(Dispatchers.Main) { overlay.pointTo(point.x, point.y, point.label) }
+                withContext(Dispatchers.Main) { overlay.pointTo(target.x, target.y, target.label) }
+                if (isClick) performTap(target.x, target.y)
             }
         }
 
@@ -294,6 +302,19 @@ class ClickyService : Service() {
         }
 
         state = AppState.IDLE
+    }
+
+    /** Sends a real tap via ClickyAccessibilityService, if the user has enabled it. Silent no-op otherwise. */
+    private suspend fun performTap(x: Int, y: Int) {
+        val service = ClickyAccessibilityService.instance
+        if (service == null) {
+            Log.d(TAG, "CLICK requested but accessibility service isn't enabled — tap skipped")
+            return
+        }
+        withContext(Dispatchers.Main) {
+            val dispatched = service.tapAt(x, y)
+            Log.d(TAG, "Tap at ($x,$y) dispatched=$dispatched")
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

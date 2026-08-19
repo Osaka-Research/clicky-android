@@ -8,6 +8,7 @@ Press-and-hold the floating bubble, speak a question or command. Clicky captures
 
 - **Speaks back** a conversational answer via ElevenLabs TTS
 - **Points to the exact element** on screen you asked about — a blue dot flies there, using Claude's Computer Use API for pixel-accurate targeting
+- **Optionally taps it for real** — ask "click the X" / "tap Y" (vs. "where is X" / "show me Y") and, if you've granted the Accessibility permission, Clicky sends an actual tap to that coordinate via `dispatchGesture`. Skipped silently if that permission isn't granted — everything else still works point-only.
 
 There's no global system hotkey on Android, so the Windows build's `Ctrl+Shift+Space` push-to-talk becomes a **draggable floating bubble** you press-and-hold instead — same push-to-talk semantics, touch-native trigger.
 

@@ -25,11 +25,17 @@ private val SYSTEM_PROMPT = """
 
     POINT tags — use ONLY when the user explicitly asks you to locate, show, find, or point to
     a specific element on screen (e.g. "where is the save button?", "point to the menu").
-    Do NOT include POINT tags for general questions, greetings, or answers that don't require
-    highlighting a specific location.
+    Format as [POINT:x,y:label] where x,y are the screen coordinates in pixels of the element
+    center, and label is a short description (2-4 words).
 
-    When a POINT tag IS appropriate, format it as [POINT:x,y:label] where x,y are the screen
-    coordinates in pixels of the element center, and label is a short description (2-4 words).
+    CLICK tags — use ONLY when the user explicitly asks you to click, tap, press, or activate a
+    specific element (e.g. "click the save button", "tap on settings", "open the menu for me").
+    Format as [CLICK:x,y:label] with the same x,y,label meaning as POINT. A real tap is sent to
+    that coordinate, so only use CLICK when the user clearly wants the action performed, not just
+    shown — when in doubt, use POINT instead.
+
+    Do NOT include POINT or CLICK tags for general questions, greetings, or answers that don't
+    require locating or activating something on screen.
 
     Keep all responses concise and conversational — responses are spoken aloud via text-to-speech.
     Do not use markdown, bullet points, numbered lists, or code blocks.
@@ -37,6 +43,8 @@ private val SYSTEM_PROMPT = """
 """.trimIndent()
 
 private val POINT_TAG_REGEX = Regex("""\[POINT:(\d+),(\d+):([^\]]*)]""")
+private val CLICK_TAG_REGEX = Regex("""\[CLICK:(\d+),(\d+):([^\]]*)]""")
+private val ANY_TAG_REGEX = Regex("""\[(?:POINT|CLICK):\d+,\d+:[^\]]*]""")
 
 class ClaudeClient(
     private val settings: AppSettings,
@@ -124,19 +132,24 @@ class ClaudeClient(
         }
 
         val responseText = fullResponse.toString()
-        val cleanText = POINT_TAG_REGEX.replace(responseText, "").trim()
+        val cleanText = ANY_TAG_REGEX.replace(responseText, "").trim()
         history.addUserMessage(transcript)
         history.addAssistantMessage(cleanText)
     }
 
-    fun parsePoints(responseText: String): List<PointTarget> =
-        POINT_TAG_REGEX.findAll(responseText).mapNotNull { m ->
+    fun parsePoints(responseText: String): List<PointTarget> = parseTagged(responseText, POINT_TAG_REGEX)
+
+    fun parseClicks(responseText: String): List<PointTarget> = parseTagged(responseText, CLICK_TAG_REGEX)
+
+    private fun parseTagged(responseText: String, regex: Regex): List<PointTarget> =
+        regex.findAll(responseText).mapNotNull { m ->
             val x = m.groupValues[1].toIntOrNull() ?: return@mapNotNull null
             val y = m.groupValues[2].toIntOrNull() ?: return@mapNotNull null
             PointTarget(x, y, m.groupValues[3])
         }.toList()
 
-    fun stripPointTags(text: String): String = POINT_TAG_REGEX.replace(text, "").trim()
+    /** Strips [POINT:...] and [CLICK:...] tags before sending text to TTS. */
+    fun stripPointTags(text: String): String = ANY_TAG_REGEX.replace(text, "").trim()
 
     /**
      * Uses Claude's Computer Use API to precisely locate a named UI element on screen.

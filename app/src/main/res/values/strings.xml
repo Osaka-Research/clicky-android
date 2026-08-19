@@ -2,4 +2,5 @@
     <string name="app_name">Clicky</string>
     <string name="notif_channel_name">Clicky companion</string>
     <string name="notif_running">Clicky is watching your screen</string>
+    <string name="accessibility_service_description">Lets Clicky tap the element you asked it to click, at the coordinate Claude detects. No screen content is read by this service.</string>
 </resources>

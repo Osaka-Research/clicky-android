@@ -104,6 +104,14 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        findViewById<Button>(R.id.btnAccessibilityPermission).setOnClickListener {
+            if (!isAccessibilityServiceEnabled()) {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } else {
+                toast("Already granted")
+            }
+        }
+
         findViewById<Button>(R.id.btnStart).setOnClickListener { startClicky() }
         findViewById<Button>(R.id.btnStop).setOnClickListener {
             stopService(Intent(this, ClickyService::class.java))
@@ -139,11 +147,19 @@ class MainActivity : AppCompatActivity() {
         val micOk = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         val notifOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        val accessibilityOk = isAccessibilityServiceEnabled()
         statusText.text = buildString {
             append(if (overlayOk) "✓ overlay  " else "✗ overlay  ")
             append(if (micOk) "✓ mic  " else "✗ mic  ")
-            append(if (notifOk) "✓ notifications" else "✗ notifications")
+            append(if (notifOk) "✓ notifications  " else "✗ notifications  ")
+            append(if (accessibilityOk) "✓ accessibility (tap enabled)" else "○ accessibility (point-only)")
         }
+    }
+
+    private fun isAccessibilityServiceEnabled(): Boolean {
+        val expected = "$packageName/${ClickyAccessibilityService::class.java.canonicalName}"
+        val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+        return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()

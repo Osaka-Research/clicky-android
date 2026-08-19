@@ -99,6 +99,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Grant notifications"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnAccessibilityPermission"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Grant accessibility (optional — enables real tap on CLICK)"
             android:layout_marginBottom="24dp" />
 
         <Button
